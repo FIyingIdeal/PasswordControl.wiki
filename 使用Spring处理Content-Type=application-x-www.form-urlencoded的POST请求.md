@@ -16,14 +16,20 @@ application/x-www-form-urlencoded是常见的表单发包方式，普通的表�
 这种方式提交的POST请求与平时遇到的POST请求不同，提交的信息并不在RequestBody中，而是类似GET请求是在URL中（表述不一定正确，在Spring获取参数时使用@RequestBody会报错，但使用@RequestParam没有问题），所以在Spring Controller中接收参数的时候有如下几种方式：
 
 1. 使用@RequestParam接收参数（如果请求参数的名称与方法中名称一致的话可以省略@RequestParam）
-`@PostMapping(value = "/loginValid")`
-`public Map<String, Object> login(@RequestParam String username, @RequestParam String password) ...`
+```java
+@PostMapping(value = "/loginValid")
+public Map<String, Object> login(@RequestParam String username, @RequestParam String password) ...
+```
 
 2. Controller中的方法接收一个Bean，但要保证Bean中的属性与请求参数的参数名保持一致：
-`@PostMapping(value = "/loginValid")`
-`public Map<String, Object> login(User user) ...`
+```java
+@PostMapping(value = "/loginValid")
+public Map<String, Object> login(User user) ...
+```
 
 在@PostMapping中还提供了一个`consumes`参数，用来指定该方法可处理的请求头中Content-Type的方式：
-`@PosetMapping(value = "/loginValid", consumes = "x-www-form-urlencoded")`
-`public Map<String, Object> login(String username, String password)...`
+```java
+@PosetMapping(value = "/loginValid", consumes = "x-www-form-urlencoded")
+public Map<String, Object> login(String username, String password)...
+```
 这样的话，该方法将只处理Content-Type='x-www-form-urlencoded'的请求。
