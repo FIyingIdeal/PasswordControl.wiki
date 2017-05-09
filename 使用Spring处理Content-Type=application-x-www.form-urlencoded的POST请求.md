@@ -18,18 +18,18 @@ application/x-www-form-urlencoded是常见的表单发包方式，普通的表�
 1. 使用@RequestParam接收参数（如果请求参数的名称与方法中名称一致的话可以省略@RequestParam）
 ```java
 @PostMapping(value = "/loginValid")
-public Map<String, Object> login(@RequestParam String username, @RequestParam String password) ...
+public Map<String, Object> login(@RequestParam String username, @RequestParam String password) {...}
 ```
 
 2. Controller中的方法接收一个Bean，但要保证Bean中的属性与请求参数的参数名保持一致：
 ```java
 @PostMapping(value = "/loginValid")
-public Map<String, Object> login(User user) ...
+public Map<String, Object> login(User user) {...}
 ```
 
 在@PostMapping中还提供了一个`consumes`参数，用来指定该方法可处理的请求头中Content-Type的方式：
 ```java
 @PosetMapping(value = "/loginValid", consumes = "x-www-form-urlencoded")
-public Map<String, Object> login(String username, String password)...
+public Map<String, Object> login(String username, String password) {...}
 ```
 这样的话，该方法将只处理Content-Type='x-www-form-urlencoded'的请求。
