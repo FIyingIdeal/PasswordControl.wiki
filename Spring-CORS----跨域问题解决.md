@@ -31,7 +31,7 @@
 
 Filter是任意Servlet的前置过滤器，因此只需在Filter中设置Response的Header，然后将该Filter配置在web.xml中即可，与url-pattern匹配上的每次请求都会执行该Filter从而解决跨域问题。
 
-XML配置方式：
+* XML配置方式：
 ```java
 public class SimpleCORSFilter implements Filter {
 
@@ -81,7 +81,7 @@ public class SimpleCORSFilter implements Filter {
 </filter-mapping>
 ```
 
-Java Config方式配置(SpringBoot)
+* Java Config方式配置(SpringBoot)
 ```java
 @Configuration
 public class WebConfig extends WebMvcConfigurerAdapter {
@@ -106,7 +106,74 @@ public class WebConfig extends WebMvcConfigurerAdapter {
 }
 ```
 
-2. Spring CORS解决跨域请求问题
+2. Spring CORS解决跨域请求问题（CorsInterceptor）
 
-Spring CORS属于在拦截器阶段来解决跨域问题的，这种方式可以将跨域请求控制粒度缩小到某个请求/方法级别。Inteceptor只对DispatcherServlet下的请求拦截有效，它是请求进入Handler的最后一道防线
+Spring CORS属于在拦截器阶段来解决跨域问题的（CorsInterceptor），这种方式可以将跨域请求控制粒度缩小到某个请求/方法级别。Inteceptor只对DispatcherServlet下的请求拦截有效，它是请求进入Handler的最后一道防线。
+
+* XML配置方式
+```xml
+<mvc:cors>
+    <mvc:mapping path="/api/**" 
+                 allowed-origins="http://domain1.com, http://domain2.com" 
+                 allowed-methods="GET, PUT" 
+                 allowed-headers="header1, header2, header3" 
+                 exposed-headers="header1, header2" 
+                 allow-credentials="false" 
+                 max-age="123" />
+ 
+    <!-- 可以配置多个mvc:mapping -->
+    <mvc:mapping path="/resources/**" allowed-origins="http://domain1.com" /> 
+</mvc:cors>
+```
+最简单的配置只需要给定path即可，即
+```xml
+<mvc:cors>
+    <mvc:mapping path="/api/**" /> 
+</mvc:cors>
+```
+
+* Java Config配置方式
+```java
+@Configuration
+//@EnableWebMvc
+public class WebConfig extends WebMvcConfigurerAdapter { 
+    @Override 
+    public void addCorsMappings(CorsRegistry registry) { 
+        registry.addMapping("/api/**") 
+                .allowedOrigins("http://domain2.com") 
+                .allowedMethods("PUT", "DELETE") 
+                .allowedHeaders("header1", "header2", "header3") 
+                .exposedHeaders("header1", "header2") 
+                .allowCredentials(false)
+                .maxAge(3600); 
+    }
+}
+```
+同样，最简配置只需要设置path:
+```java
+@Configuration
+//@EnableWebMvc
+public class WebConfig extends WebMvcConfigurerAdapter { 
+    @Override 
+    public void addCorsMappings(CorsRegistry registry) { 
+        registry.addMapping("/api/**"); 
+    }
+}
+```
+
+Spring还提供了一个@CrossOrigin注解来解决跨域问题，其本质与CorsInterceptor一样。该注解用于Controller类或类中的方法，配合@RequestMapping使用，默认情况下，@CrossOrigin允许所有的origins和所有Http请求进行跨域，也可以设置响应的属性来进行个性化控制：
+```
+* value / origins : 设置允许的域，在源码中可以看到，这两个属性用@AliasFor注解设置了别名为对方，默认*，允许所有的域；
+* allowedHeaders : 设置允许的Request Header，默认允许所有Request Header;
+* exposedHeaders : 设置允许的Response Header，默认为空;
+* methods : 设置允许的HttpMethod， 默认允许所有的请求;
+* allowCredentials : 设置是否允许携带cookie，默认false不允许携带;
+* maxAge : 设置maxAge，即该次验证的有效时间，该时间段内的所有请求默认都允许进行跨域， 默认30分钟；
+```
+使用方法如下：
+```java
+@CrossOrigin
+@RequestMapping("/login")
+public User login(User user) {...}
+```
 
