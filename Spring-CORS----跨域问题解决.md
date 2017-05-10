@@ -107,7 +107,7 @@ public class WebConfig extends WebMvcConfigurerAdapter {
 ```
 2. 自定义HandlerInterceptor解决跨域请求
 
-HandlerInterceptor
+HandlerInterceptor是Spring MVC提供的拦截器，与Filter相似，但只能作用于Spring MVC
 ```java
 public class CORSInterceptor extends HandlerInterceptorAdapter {
 
