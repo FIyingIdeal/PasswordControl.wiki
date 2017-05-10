@@ -25,7 +25,7 @@
 
 以下开始讲述具体的解决方案：
 
-如果你的应用使用的是Spring MVC 4.2+版本的话，可以使用Spring MVC提供的CORS解决跨域请求的问题，当然对于非Spring或4.2-版本的话也可以通过Filter的方式解决跨域请求问题的。
+如果你的应用使用的是Spring MVC 4.2+版本的话，可以使用Spring MVC提供的CORS解决跨域请求的问题，当然对于非Spring或4.2-版本的话也可以通过Filter的方式或自定义HandlerInterceptor解决跨域请求问题的。
 
 1. 使用Filter解决跨域请求问题
 
@@ -105,8 +105,42 @@ public class WebConfig extends WebMvcConfigurerAdapter {
     }
 }
 ```
+2. 自定义HandlerInterceptor解决跨域请求
 
-2. Spring CORS解决跨域请求问题（CorsInterceptor）
+HandlerInterceptor
+```java
+public class CORSInterceptor extends HandlerInterceptorAdapter {
+
+    private String origin  = "";
+
+    @Override
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+        origin = request.getHeader("Origin");
+        //设置允许携带身份信息，即cookie
+        response.addHeader("Access-Control-Allow-Credentials", "true");
+        //指定服务器端允许进行跨域资源访问的来源域，使用通配符*表示允许任何域的JavaScript资源访问
+        //但是如果将Access-Control-Allow-Credentials设置为ture的话，Access-Control-Allow-Origin必须是一个明确的域，而不能使用通配符
+        response.addHeader("Access-Control-Allow-Origin", origin);
+        //指定服务器允许进行跨域资源访问的请求方法列表，一般用在响应预检请求上
+        response.addHeader("Access-Control-Allow-Methods", "POST,GET,PUT,DELETE,OPTION");
+        //指定服务器允许进行跨域资源访问的请求头列表，一般用在响应预检请求上
+        response.addHeader("Access-Control-Allow-Headers", "X-Requested-With,Content-Type,Accept");
+
+        return true;
+    }
+}
+```
+配置到spring配置文件中：
+```xml
+<mvc:interceptors>
+     <mvc:interceptor>
+         <mvc:mapping path="/**"/>
+         <bean class="com.flyingideal.interceptor.CORSInterceptor"/>
+     </mvc:interceptor>
+</mvc:interceptors>
+```
+
+3. Spring CORS解决跨域请求问题（CorsInterceptor）
 
 Spring CORS属于在拦截器阶段来解决跨域问题的（CorsInterceptor），这种方式可以将跨域请求控制粒度缩小到某个请求/方法级别。Inteceptor只对DispatcherServlet下的请求拦截有效，它是请求进入Handler的最后一道防线。
 
@@ -161,7 +195,7 @@ public class WebConfig extends WebMvcConfigurerAdapter {
 }
 ```
 
-Spring还提供了一个@CrossOrigin注解来解决跨域问题，其本质与CorsInterceptor一样。该注解用于Controller类或类中的方法，配合@RequestMapping使用，默认情况下，@CrossOrigin允许所有的origins和所有Http请求进行跨域，也可以设置响应的属性来进行个性化控制：
+Spring还提供了一个@CrossOrigin注解来解决跨域问题，其本质与CorsInterceptor一样，但使用更为方便。该注解用于Controller类或类中的方法，配合@RequestMapping使用，默认情况下，@CrossOrigin允许所有的origins和所有Http请求进行跨域，也可以设置响应的属性来进行个性化控制：
 ```
 * value / origins : 设置允许的域，在源码中可以看到，这两个属性用@AliasFor注解设置了别名为对方，默认*，允许所有的域；
 * allowedHeaders : 设置允许的Request Header，默认允许所有Request Header;
@@ -172,8 +206,14 @@ Spring还提供了一个@CrossOrigin注解来解决跨域问题，其本质与Co
 ```
 使用方法如下：
 ```java
+//允许请求路径为/login的所有请求进行跨域 
 @CrossOrigin
 @RequestMapping("/login")
 public User login(User user) {...}
 ```
 
+参考：
+[Cross-Origin Resource Sharing](http://fengchj.com/?p=1888)
+[spring-framework-reference/CORS](http://docs.spring.io/spring/docs/4.3.0.RC2/spring-framework-reference/htmlsingle/#cors)
+[SpringMVC开启CORS支持](http://www.jianshu.com/p/d05303d34222)
+[跨域资源共享（CORS）介绍及在Spring MVC with Shiro 的应用](http://piscesilent.github.io/post/CORS/)
