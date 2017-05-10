@@ -28,6 +28,7 @@
 如果你的应用使用的是Spring MVC 4.2+版本的话，可以使用Spring MVC提供的CORS解决跨域请求的问题，当然对于非Spring或4.2-版本的话也可以通过Filter的方式解决跨域请求问题的。
 
 1. 使用Filter解决跨域请求问题
+
 Filter是任意Servlet的前置过滤器，因此只需在Filter中设置Response的Header，然后将该Filter配置在web.xml中即可，与url-pattern匹配上的每次请求都会执行该Filter从而解决跨域问题。
 
 XML配置方式：
@@ -67,6 +68,7 @@ public class SimpleCORSFilter implements Filter {
 
 }
 ```
+将该Filter配置到web.xml中
 ```xml
 <filter>
     <filter-name>corsFilter</filter-name>
@@ -79,7 +81,7 @@ public class SimpleCORSFilter implements Filter {
 </filter-mapping>
 ```
 
-java方式配置(SpringBoot)
+Java Config方式配置(SpringBoot)
 ```java
 @Configuration
 public class WebConfig extends WebMvcConfigurerAdapter {
@@ -105,5 +107,6 @@ public class WebConfig extends WebMvcConfigurerAdapter {
 ```
 
 2. Spring CORS解决跨域请求问题
+
 Spring CORS属于在拦截器阶段来解决跨域问题的，这种方式可以将跨域请求控制粒度缩小到某个请求/方法级别。Inteceptor只对DispatcherServlet下的请求拦截有效，它是请求进入Handler的最后一道防线
 
