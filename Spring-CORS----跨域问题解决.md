@@ -107,7 +107,7 @@ public class WebConfig extends WebMvcConfigurerAdapter {
 ```
 2. 自定义HandlerInterceptor解决跨域请求
 
-HandlerInterceptor是Spring MVC提供的拦截器，与Filter相似，但只能作用于Spring MVC
+HandlerInterceptor是Spring MVC提供的拦截器，与Filter相似，但只能作用于Spring MVC，即只对DispatcherServlet下的请求拦截有效，它是请求进入Handler的最后一道防线。
 ```java
 public class CORSInterceptor extends HandlerInterceptorAdapter {
 
@@ -142,7 +142,7 @@ public class CORSInterceptor extends HandlerInterceptorAdapter {
 
 3. Spring CORS解决跨域请求问题（CorsInterceptor）
 
-Spring CORS属于在拦截器阶段来解决跨域问题的（CorsInterceptor），这种方式可以将跨域请求控制粒度缩小到某个请求/方法级别。Inteceptor只对DispatcherServlet下的请求拦截有效，它是请求进入Handler的最后一道防线。
+Spring CORS属于在拦截器阶段来解决跨域问题的（CorsInterceptor），与上边的方式类似，只不过由Spring为我们提供了实现，使用起来较为简便：
 
 * XML配置方式
 ```xml
@@ -214,6 +214,9 @@ public User login(User user) {...}
 
 参考：
 [Cross-Origin Resource Sharing](http://fengchj.com/?p=1888)
+
 [spring-framework-reference/CORS](http://docs.spring.io/spring/docs/4.3.0.RC2/spring-framework-reference/htmlsingle/#cors)
+
 [SpringMVC开启CORS支持](http://www.jianshu.com/p/d05303d34222)
+
 [跨域资源共享（CORS）介绍及在Spring MVC with Shiro 的应用](http://piscesilent.github.io/post/CORS/)
