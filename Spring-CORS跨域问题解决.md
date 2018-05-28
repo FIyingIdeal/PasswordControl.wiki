@@ -1,5 +1,7 @@
 随着RESTful的流行，越来越多的项目使用前后端分离的方式来进行开发和部署，但这种方式存在一个问题--跨域！有关跨域的信息请参考：
+
 [Cross-Origin Resource Sharing](http://fengchj.com/?p=1888)
+
 [跨域资源共享 CORS 详解](http://www.ruanyifeng.com/blog/2016/04/cors.html)
 
 其中提到的两种跨域请求做下摘录：
