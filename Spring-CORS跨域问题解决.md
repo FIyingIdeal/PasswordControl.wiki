@@ -1,5 +1,6 @@
 随着RESTful的流行，越来越多的项目使用前后端分离的方式来进行开发和部署，但这种方式存在一个问题--跨域！有关跨域的信息请参考：
 [Cross-Origin Resource Sharing](http://fengchj.com/?p=1888)
+[跨域资源共享 CORS 详解](http://www.ruanyifeng.com/blog/2016/04/cors.html)
 
 其中提到的两种跨域请求做下摘录：
 
@@ -21,7 +22,7 @@
 
     带预检(Preflighted)的跨域请求需要浏览器在发送真实HTTP请求之前先发送一个OPTIONS的预检请求，检测服务器端是否支持真实请求进行跨域资源访问，真实请求的信息在OPTIONS请求中通过Access-Control-Request-Method Header和Access-Control-Request-Headers Header描述，此外与简单跨域请求一样，浏览器也会添加Origin Header。服务器端接到预检请求后，根据资源权限配置，在响应头中放入Access-Control-Allow-Origin Header、Access-Control-Allow-Methods和Access-Control-Allow-Headers Header，分别表示允许跨域资源请求的域、请求方法和请求头。此外，服务器端还可以加入Access-Control-Max-Age Header，允许浏览器在指定时间内，无需再发送预检请求进行协商，直接用本次协商结果即可。浏览器根据OPTIONS请求返回的结果来决定是否继续发送真实的请求进行跨域资源访问。这个过程对真实请求的调用者来说是透明的。
 
-通过上边链接文章的描述可知，解决跨域问题其实就是在请求头中添加相关的请求头信息，但需要明确的一点的是添加请求头信息是在服务器完成的，而不能手动控制你自己的请求头信息，如果这样做的话会发现浏览器报异常~ 但有一点除外：设置cookie。默认情况下跨域请求是不允许携带cookie的，可以通过在ajax请求中带`withCredentials: true`或设置服务器端的`allowCredentials=true`就可以在浏览器和服务器之间传递cookie了。
+通过上边链接文章的描述可知，解决跨域问题其实就是在请求头中添加相关的请求头信息，但需要明确的一点的是添加请求头信息是在服务器完成的，而不能手动控制你自己的请求头信息，如果这样做的话会发现浏览器报异常~ 但有一点除外：设置cookie。默认情况下跨域请求是不允许携带cookie的，可以通过在ajax请求中带`withCredentials: true`并设置服务器端的`allowCredentials=true`就可以在浏览器和服务器之间传递cookie了。<font color=#FF0000>但如果要发送cookie，Access-Control-Allow-Origin就不能设置为'*'，必须执行明确的，与请求网页一致的域名</font>。同时，cookie依然遵循同源策略，只有用服务器域名设置的Cookie才会上传，其他域名的cookie并不会上传，且（跨源）原网页代码中的`document.cookie`也无法读取服务区域名下的cookie。
 
 以下开始讲述具体的解决方案：
 
